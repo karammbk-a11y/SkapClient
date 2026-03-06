@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <link rel="stylesheet" href="style.css">
+        <title>SkapClient</title>
+
+        <link id="iconLink" rel="shortcut icon" href="assets/logos/skapclientbg.svg" type="image/x-icon">
+
+        <!-- Fonts -->
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        
+        <!-- Discord Embed -->
+        <meta content="SkapClient" property="og:title">
+        <meta content="By NKY5223" property="og:description">
+        <meta content="https://nky5223.github.io/SkapClient" property="og:url">
+        <meta content="https://nky5223.github.io/SkapClient/logos/skapclientbg.svg" property="og:image">
+        <meta content="#2080FF" name="theme-color">
+
+        <meta name="google-site-verification" content="PBLtd-8hR_XoqRBqN2SmJgHoP8a4XqZt0WfOjlHgZNs" />
+    </head>
+    <body>
+        <div id="background" hidden></div>
+        <div id="loadingScreen" class="screen active">
+            <button id="skipLoading">Skip Loading</button>
+            <h2 id="loading">Loading...</h2>
+            <progress id="loadingBar" max="1" value="0"></progress>
+        </div>
+        <div id="titleScreen" class="screen" hidden>
+            <div id="titleScreenContent">
+                <div id="menu">
+                    <h1 id="title">SkapClient</h1>
+                    <h2 id="subtitle">
+                        <small>Note: this version is not very complete. Expect unfinished features and bugs. In other news:</small><br>
+                        Try out <a href="https://premiering.github.io/SkapNightly" target="_blank" rel="noopener noreferrer external">
+                            skap-nightly
+                        </a>: A QoL fork of SkapClient<br>
+                    </h2>
+                    <noscript>This site is mostly JavaScript and will not work without it enabled.</noscript>
+                    <form action="javascript:void(0)" id="loginForm">
+                        <label for="username">Username:<input type="text" name="username" id="username"></label>
+                        <label for="password">Password:<input type="password" name="password" id="password"></label>
+                        <button id="loginBtn">Login</button>
+                        <button id="registerBtn">Register</button>
+                        <span id="loginMsg1" hidden>OwO</span>
+                        <button id="guestBtn">Play as Guest</button>
+                        <span id="recaptchaMsg">This site is protected by reCAPTCHA and the Google
+                            <a href="https://policies.google.com/privacy">Privacy Policy</a> and
+                            <a href="https://policies.google.com/terms">Terms of Service</a> apply.</span>
+                    </form>
+                    <div id="logoutDiv" hidden>
+                        <span id="loginMsg2" hidden>UwU</span>
+                        <button id="changingRoomBtn">Changing Room</button>
+                        <button id="browseBtn">Browse</button>
+                        <button id="createGameMenuBtn">Create</button>
+                        <button id="logoutBtn">Logout</button>
+                        <div id="spaceAdvancedRun" hidden>Current Space Advanced run: <span id="spaceAdvancedRunTime">00:00.0</span></div>
+                    </div>
+                </div>
+                <div id="leaderboard">
+                    <div id="leaderboardHeader">
+                        <span class="leaderboardTitle">Skap</span>
+                        <span class="leaderboardSubtitle">Leaderboards</span>
+                    </div>
+                    <div id="leaderboardTabs">
+                        <button class="leaderboardTab active" data-type="time">Time-based</button>
+                        <button class="leaderboardTab" data-type="completion">Completion-based</button>
+                    </div>
+                    <div id="leaderboardMapButtons">
+                        <button class="mapBtn" data-map="exodus-50">Exodus 50 VICTORY</button>
+                        <button class="mapBtn" data-map="exodus-100">Exodus 100 VICTORY</button>
+                        <button class="mapBtn" data-map="exodus-150">Exodus 150 VICTORY</button>
+                        <button class="mapBtn" data-map="space-adv-20">Space Adv. 20 VICTORY</button>
+                        <button class="mapBtn" data-map="inferno-25">Inferno 25</button>
+                        <button class="mapBtn" data-map="nightmare-20">Nightmare 20</button>
+                    </div>
+                    <div id="leaderboardStatus">Currently viewing Space Adv. 20 VICTORY. <span class="leaderboardSub">(Top 100)</span></div>
+                    <div id="leaderboardError" hidden>Failed to load timely leaderboard.</div>
+                    <ol id="spaceAdvancedLeaderboard"></ol>
+                </div>
+            </div>
+        </div>
+        <div id="changingRoom" class="screen" hidden>
+            <button class="cornerBtn left top back" id="changingRoomBackBtn" title="Back"></button>
+            <div id="playerPreview">
+                <input id="playerBody" type="color" >
+                <div id="hatList" class="hat-list"></div>
+            </div>
+        </div>
+        <div id="gameList" class="screen" hidden>
+            <button class="cornerBtn left top back" id="gameListBackBtn" title="Back"></button>
+            <button class="cornerBtn right top refresh" id="gameListRefreshBtn" title="Refresh"></button>
+            <button class="customGame">
+                <span class="cgName">TEST_NAME</span>
+                <div class="row">
+                    <span class="cgPlayers">Players: TEST_PLAYERS / TEST_CAPACITY</span>
+                    <span class="cgMap">TEST_MAP by TEST_CREATOR</span>
+                </div>
+                <div class="row">
+                    <span class="cgUUID">UUID: TEST_UUID</span>
+                    <span class="cgPassword">Password: TEST_PASSWORD</span>
+                </div>
+            </button>
+        </div>
+        <div id="createGameMenu" class="screen" hidden>
+            <button class="cornerBtn left top back" id="gameListBackBtn" title="Back"></button>
+
+            <h2>Create Custom Game</h2>
+
+            <label for="createGameFile">
+                <span id="createGameFileName"></span>
+                <input type="file" accept="application/json" id="createGameFile">
+            </label>
+
+            <input type="text" id="createGameName" placeholder="'s custom game">
+            <input type="text" id="createGamePassword" placeholder="Password (leave blank for no password)" />
+
+            <label for="createGamePerms">Perms: <input type="checkbox" id="createGamePerms" checked></label>
+            
+            <button id="createGameBtn"></button>
+        </div>
+        <div id="gameDiv" class="screen" hidden>
+            <canvas id="canvas">canvas unsupported. no idea how you didn't crash</canvas>
+            <div id="HUD">
+                <ol id="playerList"></ol>
+                <div id="fuelBar"></div>
+                <div id="chatWrapper">
+                    <div id="chatDiv"></div>
+                    <input type="text" id="chatInput">
+                    <span id="charsLeft" data-chars="200"></span>
+                    <button id="chatSendBtn" title="Send Message">></button>
+                </div>
+                <div id="powers">
+                    <div class="powerWrapper" id="powerWrapper1" hidden>
+                        <div class="powerClipping">
+                            <ul class="powerTray" id="powerTray1"></ul>
+                        </div>
+                        <div class="powerSlot" id="powerSlot1"></div>
+                    </div>
+                    <div class="powerWrapper" id="powerWrapper2" hidden>
+                        <div class="powerClipping">
+                            <ul class="powerTray" id="powerTray2"></ul>
+                        </div>
+                        <div class="powerSlot" id="powerSlot2"></div>
+                    </div>
+                </div>
+                <button id="settingsBtn"></button>
+                <table id="debug" hidden>   
+                    <tr>
+                        <th> Pos</th>
+                        <th>x:</th><td id="posX">N/A         </td>
+                        <th>y:</th><td id="posY">N/A         </td>
+                    </tr>
+                    <tr>
+                        <th> Vel</th>
+                        <th>x:</th><td id="velX">N/A         </td>
+                        <th>y:</th><td id="velY">N/A         </td>
+                        <th>Vel:</th><td id="vel">N/A         </td>
+                    </tr>
+                    <tr>
+                        <th> Aim</th>
+                        <th>x:</th><td id="aimX">N/A         </td>
+                        <th>y:</th><td id="aimY">N/A         </td>
+                        <th>Aim:</th><td id="aim">N/A         </td>
+                    </tr>
+                    <tr>
+                        <th>MSPF</th>
+                        <th>μ:</th><td id="mspfMean">N/A         </td>
+                        <th>σ:</th><td id="mspfStdDev">N/A         </td>
+                        <th>FPS:</th><td id="fps">N/A         </td>
+                    </tr>
+                    <tr>
+                        <th>MSPT</th>
+                        <th>μ:</th><td id="msptMean">N/A         </td>
+                        <th>σ:</th><td id="msptStdDev">N/A         </td>
+                        <th>TPS:</th><td id="tps">N/A         </td>
+                    </tr>
+                    <tr>
+                        <th>  WS</th>
+                        <th>⭳:</th><td id="wsReceive">N/A         </td>
+                        <th>⭱:</th><td id="wsSend">N/A         </td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+        <div id="settings" hidden>
+            <button class="cornerBtn right top back" id="settingsBackBtn" title="Back"></button>
+            <h2 id="settingsTitle">Settings</h2>
+
+            <div id="controlSettings">
+                <h3>Controls</h3>
+            </div>
+            <div id="powerpresetSettings">
+                <h3>Power Presets</h3>
+                <div id="powerPresets"></div>
+                <button id="addPowerPreset"></button>
+            </div>
+
+            <dialog id="controlOverlay">
+                <div id="controlMenu">
+                    Press any key or mouse button.
+                </div>
+            </dialog>
+
+            <footer>
+                <p style="margin-top: 100em;">me when the the when me whtne the</p>
+            </footer>
+        </div>
+        <script src="./js/msgpack.min.js"></script>
+        <script src="https://www.google.com/recaptcha/api.js?render=6Ld2wFMaAAAAAIL8fjR5Bwg6kn3fP2t-b9NFoK_R"></script>
+        <script src="index.js" type="module"></script>
+    </body>
+</html>
